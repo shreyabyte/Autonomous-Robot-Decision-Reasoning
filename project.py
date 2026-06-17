@@ -1,4 +1,5 @@
 import random
+import matplotlib.pyplot as plt
 
 
 def main():
@@ -13,24 +14,64 @@ def main():
         
         match choice:
             case "1":
-                trials=int(input("Enter number of trials: "))
+                trials=get_positive_int("Enter number of trials: ")
                 strategy = input("Enter a Strategy- Switch or Stay?: ").strip().lower()
                 if strategy not in ["switch", "stay"]:
                     print("Invalid strategy, please enter switch or stay")
                     continue
-                print(f"Win rate: {monty_hall_simulation(trials, strategy):.1%}")
+                win_rate = monty_hall_simulation(trials, strategy)
+                print(f"Win rate: {win_rate:.1%}")
+
+                if strategy == "switch":
+                    switch_value = win_rate * 100
+                    stay_value = 100 - switch_value
+                else:
+                    stay_value = win_rate * 100
+                    switch_value = 100 - stay_value
+
+                plt.bar(["Stay", "Switch"], [stay_value, switch_value], color=["steelblue", "tomato"])
+                plt.title("Charging Station Selection: Monty Hall Simulation")
+                plt.ylabel("Win Rate (%)")
+                plt.ylim(0, 100)
+                plt.axhline(y=66.7, color="gray", linestyle="--", linewidth=0.8, label="Theoretical Switch (66.7%)")
+                plt.axhline(y=33.3, color="gray", linestyle=":",  linewidth=0.8, label="Theoretical Stay (33.3%)")
+                plt.legend()
+                plt.savefig("monty_hall_chart.png")
+                plt.close()
+                print("Chart saved as monty_hall_chart.png")
+                
 
             case "2":
-                trials=int(input("Enter number of trials: "))
-                group_size=int(input("Enter Group Size: "))
+                trials=get_positive_int("Enter number of trials: ")
+                group_size=get_positive_int("Enter Group Size: ")
                 print(f"Collision probability: {birthday_paradox_simulation(group_size, trials):.1%}")
+                sizes = range(1, 51)
+                probs = [birthday_paradox_simulation(size, 500) for size in sizes]
+                plt.plot(sizes, probs, color="steelblue")
+                plt.title("Robot Collision Analysis: ID Collision Probability vs Group Size")
+                plt.xlabel("Number of Robots")
+                plt.ylabel("Collision Probability")
+                plt.ylim(0, 1)
+                plt.axvline(x=23, color="tomato", linestyle="--", linewidth=0.8, label="23 robots (~50% collision)")
+                plt.legend()
+                plt.savefig("birthday_paradox_chart.png")
+                plt.close()
+                print("Chart saved as birthday_paradox_chart.png")
 
             case "3":
-                prior = float(input("Enter prior probability (e.g. 10 for 10%): ")) / 100
-                sensitivity=float(input("Enter Sensitivity: "))
-                specificity=float(input("Enter Specificity: "))
+                prior = get_probability("Enter prior probability (0-1): ")
+                sensitivity = get_probability("Enter Sensitivity (0-1): ")
+                specificity = get_probability("Enter Specificity (0-1): ")
+                posterior = bayes_update(prior, sensitivity, specificity)
                 print(f"Prior: {prior:.1%}")
-                print(f"Posterior: {bayes_update(prior, sensitivity, specificity):.1%}")
+                print(f"Posterior: {posterior:.1%}")
+                plt.bar(["Prior", "Posterior"], [prior, posterior])
+                plt.title("Obstacle Detection: Belief Update")
+                plt.ylabel("Probability")
+                plt.ylim(0, 1)
+                plt.savefig("bayes_chart.png")
+                plt.close()
+                print("Chart saved as bayes_chart.png")
 
             case "4":
                 break
@@ -38,6 +79,7 @@ def main():
             case _:
                 print("Invalid option, try again")
     
+
 def monty_hall_simulation(trials, strategy):
     # Simulate the Monty Hall problem for 'trials' runs.
     # strategy: "stay" means keep initial choice, "switch" means switch after a non-winning door is revealed.
@@ -69,6 +111,7 @@ def monty_hall_simulation(trials, strategy):
 
     return wins / trials
 
+
 def birthday_paradox_simulation(group_size, trials):
     # Estimate probability that at least two robots share the same ID (collision)
     # by random sampling. Each robot gets a random "day" in range 1..365.
@@ -80,6 +123,7 @@ def birthday_paradox_simulation(group_size, trials):
         if len(ids) != len(unique):
             collisions += 1
     return collisions / trials
+
 
 def bayes_update(prior, sensitivity, specificity):
     # Compute posterior probability using Bayes' theorem.
@@ -98,6 +142,28 @@ def bayes_update(prior, sensitivity, specificity):
     posterior = numerator / denominator
     return posterior
 
+
+def get_positive_int(prompt):
+    while True:
+        try:
+            value = int(input(prompt).strip())
+            if value <= 0:
+                print("Please enter a positive number")
+                continue
+            return value
+        except ValueError:
+            print("Invalid input, please enter a number")
+
+def get_probability(prompt):
+    while True:
+        try:
+            value=float(input(prompt))
+            if value<0 or value>1:
+                print("Please enter a probability value between 0 and 1")
+                continue
+            return value
+        except ValueError:
+            print("Invalid input, please enter a number")
 
 if __name__ == "__main__":
     main()
