@@ -14,45 +14,70 @@ def main():
         
         match choice:
             case "1":
-                trials=get_positive_int("Enter number of trials: ")
+                trials = get_positive_int("Enter number of trials: ")
                 strategy = input("Enter a Strategy- Switch or Stay?: ").strip().lower()
+
                 if strategy not in ["switch", "stay"]:
                     print("Invalid strategy, please enter switch or stay")
                     continue
+
                 win_rate = monty_hall_simulation(trials, strategy)
                 print(f"Win rate: {win_rate:.1%}")
 
-                if strategy == "switch":
-                    switch_value = win_rate * 100
-                    stay_value = 100 - switch_value
-                else:
-                    stay_value = win_rate * 100
-                    switch_value = 100 - stay_value
+                stay_value = monty_hall_simulation(trials, "stay") * 100
+                switch_value = monty_hall_simulation(trials, "switch") * 100
 
-                plt.bar(["Stay", "Switch"], [stay_value, switch_value], color=["steelblue", "tomato"])
+                # Visualize win rates for stay and switch strategies.
+                plt.bar(
+                    ["Stay", "Switch"],
+                    [stay_value, switch_value],
+                    color=["steelblue", "tomato"],
+                )
                 plt.title("Charging Station Selection: Monty Hall Simulation")
                 plt.ylabel("Win Rate (%)")
                 plt.ylim(0, 100)
-                plt.axhline(y=66.7, color="gray", linestyle="--", linewidth=0.8, label="Theoretical Switch (66.7%)")
-                plt.axhline(y=33.3, color="gray", linestyle=":",  linewidth=0.8, label="Theoretical Stay (33.3%)")
+                plt.axhline(
+                    y=66.7,
+                    color="gray",
+                    linestyle="--",
+                    linewidth=0.8,
+                    label="Theoretical Switch (66.7%)",
+                )
+                plt.axhline(
+                    y=33.3,
+                    color="gray",
+                    linestyle=":",
+                    linewidth=0.8,
+                    label="Theoretical Stay (33.3%)",
+                )
                 plt.legend()
                 plt.savefig("monty_hall_chart.png")
                 plt.close()
                 print("Chart saved as monty_hall_chart.png")
-                
 
             case "2":
-                trials=get_positive_int("Enter number of trials: ")
-                group_size=get_positive_int("Enter Group Size: ")
-                print(f"Collision probability: {birthday_paradox_simulation(group_size, trials):.1%}")
+                trials = get_positive_int("Enter number of trials: ")
+                group_size = get_positive_int("Enter Group Size: ")
+
+                collision_prob = birthday_paradox_simulation(group_size, trials)
+                print(f"Collision probability: {collision_prob:.1%}")
+
                 sizes = range(1, 51)
                 probs = [birthday_paradox_simulation(size, 500) for size in sizes]
+
+                # Plot collision probability as group size grows.
                 plt.plot(sizes, probs, color="steelblue")
                 plt.title("Robot Collision Analysis: ID Collision Probability vs Group Size")
                 plt.xlabel("Number of Robots")
                 plt.ylabel("Collision Probability")
                 plt.ylim(0, 1)
-                plt.axvline(x=23, color="tomato", linestyle="--", linewidth=0.8, label="23 robots (~50% collision)")
+                plt.axvline(
+                    x=23,
+                    color="tomato",
+                    linestyle="--",
+                    linewidth=0.8,
+                    label="23 robots (~50% collision)",
+                )
                 plt.legend()
                 plt.savefig("birthday_paradox_chart.png")
                 plt.close()
@@ -62,9 +87,12 @@ def main():
                 prior = get_probability("Enter prior probability (0-1): ")
                 sensitivity = get_probability("Enter Sensitivity (0-1): ")
                 specificity = get_probability("Enter Specificity (0-1): ")
+
                 posterior = bayes_update(prior, sensitivity, specificity)
                 print(f"Prior: {prior:.1%}")
                 print(f"Posterior: {posterior:.1%}")
+
+                # Show how prior belief updates after a detection result.
                 plt.bar(["Prior", "Posterior"], [prior, posterior])
                 plt.title("Obstacle Detection: Belief Update")
                 plt.ylabel("Probability")
